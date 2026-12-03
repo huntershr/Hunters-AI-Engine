@@ -117,14 +117,17 @@ async function callGemini({ systemPrompt, userPrompt }) {
 // failures to null (Phase 1 template defaults are an acceptable degrade), and
 // saves a successful result to the knowledge base so Phase 1 handles it next time.
 // Only primary-model results are saved — a saved file is permanent.
-async function callWithFallback({ systemPrompt, userPrompt, inputs, knowledgeFound }) {
+async function callWithFallback({ systemPrompt, userPrompt, inputs, knowledgeFound, hasPrivateContext }) {
   if (knowledgeFound) return null;
 
   try {
     console.log(`[FallbackClient] No knowledge file found for "${inputs.title}" — calling Gemini`);
     const { data, isPrimary } = await callGemini({ systemPrompt, userPrompt });
 
-    if (isPrimary) {
+    if (hasPrivateContext) {
+      // Written for one client's brief: must not become shared knowledge for other companies.
+      console.log(`[FallbackClient] "${inputs.title}" used additional context — NOT saved to knowledge base`);
+    } else if (isPrimary) {
       const industry = inputs.industry || 'other';
       await saveGeneratedKnowledge(industry, inputs.title, data);
     } else {

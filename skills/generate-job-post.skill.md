@@ -47,6 +47,7 @@ Return a single valid JSON object with this exact schema:
   "competencies": ["string", "string"],
   "qualifications": "string",
   "deal_breakers": ["string", "string"],
+  "nice_to_have": ["string", "string"],
   "language": "en | ar | both"
 }
 No markdown fences. No explanation. No text before or after. Raw JSON only.

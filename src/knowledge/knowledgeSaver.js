@@ -4,10 +4,12 @@
 const fs   = require('fs').promises;
 const path = require('path');
 const { normalizeIndustry } = require('./normalizeIndustry');
+const { normalizeRole }     = require('./providers/markdownProvider');
 
 async function saveGeneratedKnowledge(industry, role, data) {
   try {
-    const normalized = normalizeForPath(role);
+    // Same slug the reader uses, so a saved file is found again (including Arabic and punctuated titles).
+    const normalized = normalizeRole(role).replace(/[\/\\\0]/g, '-');
     const dir        = path.join(__dirname, '../../knowledge/jobs', normalizeIndustry(industry));
     const filePath   = path.join(dir, `${normalized}.md`);
 
@@ -35,6 +37,9 @@ async function saveGeneratedKnowledge(industry, role, data) {
 
 function buildMarkdown(data) {
   const lines = [];
+  const list = (heading, items) => {
+    if (Array.isArray(items) && items.length) lines.push(`## ${heading}`, ...items.map(i => `- ${i}`), '');
+  };
   lines.push(`<!-- generated: ${new Date().toISOString()} -->`);
   lines.push('');
   lines.push(`# ${data.title}`);
@@ -49,13 +54,13 @@ function buildMarkdown(data) {
   (data.competencies || []).forEach(c => lines.push(`- ${c}`));
   lines.push('');
   lines.push('## Qualifications');
-  lines.push(data.qualifications || '');
+  const quals = String(data.qualifications || '').split(/(?<!e\.g\.)(?<=\.)\s+(?=[A-Z])|\r?\n/).filter(q => q.trim());
+  quals.forEach(q => lines.push(`- ${q.trim()}`));
   lines.push('');
+  list('Required Skills', data.requirements && data.requirements.skills);
+  list('Essential (Deal Breaker)', data.deal_breakers);
+  list('Nice to Have', data.nice_to_have);
   return lines.join('\n');
 }
 
-function normalizeForPath(role) {
-  return role.toLowerCase().trim().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '');
-}
-
-module.exports = { saveGeneratedKnowledge };
+module.exports = { saveGeneratedKnowledge, buildMarkdown };

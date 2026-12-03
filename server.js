@@ -69,7 +69,8 @@ app.post('/execute', async (req, res) => {
         systemPrompt,
         userPrompt,
         inputs,
-        knowledgeFound
+        knowledgeFound,
+        hasPrivateContext: Boolean(String(context.additionalContext || context.additional_context || '').trim())
       });
       if (fallbackData) {
         data = fallbackData;

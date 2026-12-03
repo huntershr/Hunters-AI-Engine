@@ -23,6 +23,7 @@ function parseKnowledgeBlock(userPrompt) {
     qualifications:   extractSection(block, 'Required Qualifications') || extractSection(block, 'Qualifications') || extractSection(block, 'Requirements') || '',
     requiredSkills:   extractBullets(block, 'Required Skills'),
     dealBreakers:     extractBullets(block, 'Essential \\(Deal Breaker\\)'),
+    niceToHave:       extractListItems(block, 'Nice to Have'),
     guidelinesSkills: extractGuidelinesSkills(block),
   };
 }
@@ -77,6 +78,15 @@ function extractBullets(text, heading) {
     .split('\n')
     .map(l => l.replace(/^[-•*]\s*/, '').trim())
     .filter(l => l.length > 10);
+}
+
+// Like extractBullets but keeps short items ("SAP", "TEFL").
+function extractListItems(text, heading) {
+  return String(extractSection(text, heading) || '')
+    .split('\n')
+    .map(l => l.trim())
+    .filter(l => /^[-•*]\s+/.test(l))
+    .map(l => l.replace(/^[-•*]\s+/, ''));
 }
 
 // Extracts skill vocabulary from guidelines files (which use `Use "Skill Name"` syntax).
@@ -195,6 +205,8 @@ function generateJobPost(k, inp) {
     requirements: { experience, education, skills },
     competencies,
     qualifications,
+    qualification_items: qualificationLines(k.qualifications),
+    nice_to_have: k.niceToHave || [],
     deal_breakers: dealBreakers,
     language: lang,
   };

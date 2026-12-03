@@ -57,6 +57,7 @@ function formatContext(ctx) {
     ['Language',        ctx.language],
     ['Tone',            ctx.tone],
     ['Target Audience', ctx.target_audience],
+    ['Additional Context', ctx.additionalContext || ctx.additional_context],
   ].filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`).join('\n');
 }
 
